@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e12">
+<title>Скала-0: Бункер в горе</title>
+<style>
+:root{
+  --bg:#0b0e12; --pan:rgba(15,19,25,.94); --pan2:rgba(11,14,19,.9);
+  --line:#2b3540; --line2:#1b232c;
+  --txt:#c9d4de; --dim:#7f8ea0; --amber:#ffb454; --cyan:#6fd3e8;
+  --red:#ff5140; --grn:#7fd97f; --shadow:0 6px 24px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#cv{position:fixed;inset:0;display:block;touch-action:none;cursor:crosshair}
+button{font-family:inherit;color:var(--txt);background:#161c24;border:1px solid var(--line);
+  border-radius:4px;padding:6px 10px;font-size:12px;cursor:pointer;letter-spacing:.4px}
+button:hover{background:#1c242f;border-color:#3a4653}
+button:active{transform:translateY(1px)}
+button.primary{border-color:#6a5426;color:var(--amber)}
+button.primary:hover{background:#221d12}
+button.danger{border-color:#6e2f2a;color:#ff8f84}
+button.danger:hover{background:#241213}
+button:disabled{opacity:.42;cursor:default;transform:none}
+.hidden{display:none!important}
+
+/* ---------- верхняя панель ресурсов ---------- */
+#topbar{position:fixed;top:0;left:0;right:0;height:46px;z-index:20;display:flex;align-items:center;gap:6px;
+  padding:0 10px;background:linear-gradient(#151a21f5,#10141af0);border-bottom:1px solid var(--line);
+  box-shadow:0 3px 14px rgba(0,0,0,.5);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#topbar::-webkit-scrollbar{display:none}
+#logo{display:flex;flex-direction:column;line-height:1;margin-right:8px;flex:0 0 auto}
+#logo .t1{font-size:14px;font-weight:700;letter-spacing:2px;color:#e8eef4}
+#logo .t2{font-size:8px;letter-spacing:3px;color:var(--dim);margin-top:2px}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;
+  background:var(--pan2);border:1px solid var(--line2);border-radius:4px;font-size:12px;white-space:nowrap}
+.chip svg{width:13px;height:13px;flex:0 0 auto}
+.chip b{color:#fff;font-weight:600}
+.chip.warn b{color:var(--red);animation:blink 1s infinite}
+.chip .sub{color:var(--dim);font-size:10px}
+@keyframes blink{50%{opacity:.35}}
+#tb-right{margin-left:auto;display:flex;gap:6px;align-items:center;flex:0 0 auto}
+.spd{min-width:34px;text-align:center;padding:6px 8px}
+.spd.on{background:#253041;border-color:var(--cyan);color:var(--cyan)}
+#daychip{border-color:#3a3324}
+
+/* ---------- баннер события ---------- */
+#banner{position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;
+  padding:8px 26px;font-size:16px;font-weight:700;letter-spacing:3px;text-align:center;
+  background:var(--pan);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow);
+  opacity:0;transition:opacity .4s;max-width:92vw}
+#banner.show{opacity:1}
+#banner.red{color:var(--red);border-color:#6e2f2a;background:rgba(30,8,8,.94)}
+#banner.amber{color:var(--amber);border-color:#5c4a22}
+#banner.cyan{color:var(--cyan);border-color:#2a4a56}
+
+/* ---------- нижняя панель стройки ---------- */
+#buildbar{position:fixed;left:10px;bottom:10px;z-index:20;display:flex;flex-direction:column;gap:6px}
+#buildBtn{min-width:110px}
+#buildPanel{width:252px;background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  box-shadow:var(--shadow);padding:8px;display:flex;flex-direction:column;gap:6px}
+#buildPanel h3{font-size:11px;letter-spacing:2px;color:var(--dim);font-weight:600}
+.broom{display:flex;align-items:center;gap:8px;padding:6px;border:1px solid var(--line2);border-radius:4px;
+  background:#10151c;cursor:pointer;font-size:11px}
+.broom:hover{border-color:#3d4c5c;background:#151c25}
+.broom .ic{width:26px;height:26px;flex:0 0 auto;border-radius:3px;border:1px solid var(--line2)}
+.broom .nm{font-weight:600;color:#dfe7ee;font-size:11.5px}
+.broom .ds{color:var(--dim);font-size:10px}
+.broom .cost{margin-left:auto;color:var(--amber);font-size:11px;flex:0 0 auto}
+.broom.dis{opacity:.45}
+
+/* ---------- панель выбора ---------- */
+#panel{position:fixed;right:10px;bottom:10px;z-index:20;width:288px;max-width:calc(100vw - 20px);
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);padding:10px}
+#panel h2{font-size:13px;letter-spacing:1px;color:#e8eef4;margin-bottom:2px;display:flex;align-items:center;gap:6px}
+#panel .sub{color:var(--dim);font-size:11px;margin-bottom:6px}
+#panel .x{position:absolute;top:6px;right:6px;width:24px;height:24px;padding:0;line-height:1}
+#panel{position:fixed}
+.bar{height:8px;background:#0a0d11;border:1px solid var(--line2);border-radius:3px;overflow:hidden;margin:3px 0 7px}
+.bar i{display:block;height:100%;border-radius:2px}
+.bar .hp{background:linear-gradient(90deg,#a33,#e55)}
+.bar .st{background:linear-gradient(90deg,#26a,#5cf)}
+.bar .pr{background:linear-gradient(90deg,#874,#fb5)}
+.taskgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}
+.taskgrid button{font-size:11px;padding:7px 6px;text-align:center}
+.taskgrid button.on{background:#233042;border-color:var(--cyan);color:var(--cyan)}
+.prow{display:flex;justify-content:space-between;font-size:11.5px;padding:2.5px 0}
+.prow span{color:var(--dim)} .prow b{color:#e6edf3;font-weight:600}
+.hintbox{font-size:10.5px;color:var(--dim);margin-top:6px;line-height:1.5;border-top:1px dashed var(--line2);padding-top:6px}
+
+/* ---------- тосты ---------- */
+#toasts{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:40;display:flex;
+  flex-direction:column;gap:5px;align-items:center;pointer-events:none;width:min(480px,92vw)}
+.toast{background:rgba(12,16,21,.95);border:1px solid var(--line);border-left:3px solid var(--cyan);
+  border-radius:4px;padding:7px 14px;font-size:12px;box-shadow:var(--shadow);max-width:100%;
+  opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;text-align:center}
+.toast.show{opacity:1;transform:none}
+.toast.bad{border-left-color:var(--red)}
+.toast.good{border-left-color:var(--grn)}
+.toast.warn{border-left-color:var(--amber)}
+
+/* ---------- подсказки/меню/конец ---------- */
+#tut{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:25;width:min(430px,92vw);
+  background:rgba(16,20,12,.95);border:1px solid #4a4426;border-radius:6px;padding:10px 12px;
+  box-shadow:var(--shadow);font-size:12.5px;line-height:1.55;color:#d9d2b8}
+#tut b{color:var(--amber)}
+#tut .x{position:absolute;top:5px;right:5px;width:22px;height:22px;padding:0}
+#menuPanel{position:fixed;top:52px;right:10px;z-index:30;width:230px;background:var(--pan);
+  border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);padding:10px;display:flex;flex-direction:column;gap:6px}
+#menuPanel h3{font-size:11px;letter-spacing:2px;color:var(--dim)}
+#over{position:fixed;inset:0;z-index:60;background:rgba(4,5,8,.9);display:flex;align-items:center;justify-content:center}
+#over .card{width:min(420px,92vw);background:var(--pan);border:1px solid #6e2f2a;border-radius:8px;
+  padding:26px;text-align:center;box-shadow:var(--shadow)}
+#over h1{color:var(--red);letter-spacing:4px;font-size:22px;margin-bottom:10px}
+#over p{font-size:13px;color:var(--dim);line-height:1.6;margin-bottom:16px}
+
+/* ---------- кнопки камеры ---------- */
+#camBtns{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:15;display:flex;flex-direction:column;gap:6px}
+#camBtns button{width:38px;height:38px;font-size:16px;padding:0;opacity:.85}
+
+@media (max-width:640px){
+  #panel{width:min(288px,calc(100vw - 20px))}
+  #logo .t2{display:none}
+  #buildPanel{width:232px}
+  .chip{padding:0 7px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="topbar"></div>
+<div id="banner"></div>
+<div id="buildbar"></div>
+<div id="panel" class="hidden"></div>
+<div id="camBtns"></div>
+<div id="toasts"></div>
+<div id="tut" class="hidden"></div>
+<div id="menuPanel" class="hidden"></div>
+<div id="over" class="hidden"></div>
+<script src="js/core.js"></script>
+<script src="js/world.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/systems.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
