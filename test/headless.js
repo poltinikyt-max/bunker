@@ -194,9 +194,11 @@ const phase1Scenario = `
     assert(assignTask(cit, 'expedition'), 'вылазка назначена');
     assert(cit.exp && G.R.arsenal === 2, 'оружие взято');
     const lost0 = G.stats.lost;
-    tick(30);
-    if (cit.exp && cit.exp.stage === 'away') cit.exp.tLeft = 0.01;
-    tick(60);
+    // ждём завершения: переход, выход, ожидание в горах и возврат (лимит 150 игровых с)
+    for (let i = 0; i < 30 * 150 && cit.exp; i++) {
+      if (cit.exp.stage === 'away') cit.exp.tLeft = Math.min(cit.exp.tLeft, 0.01);
+      sysTick(1 / 30);
+    }
     // исход: вернулся (с добычей или раненым) либо погиб (учтено в статистике)
     const lost = G.stats.lost > lost0;
     assert(cit.exp === null, 'вылазка завершена');
